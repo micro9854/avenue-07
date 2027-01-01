@@ -19,6 +19,12 @@ const ICON = {
   gear: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
 };
 
+/** True when the main way to point is a finger, so keyboard hints are no use. */
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const KEYS = TOUCH
+  ? '<dt>Hold left or right</dt><dd>Steer</dd><dt>Add a second finger</dt><dd>Brake</dd>'
+  : '<dt>A D</dt><dd>Steer</dd><dt>W</dt><dd>Push past cruise speed</dd><dt>S</dt><dd>Brake</dd><dt>R</dt><dd>Restart</dd><dt>V</dt><dd>9:16 frame</dd>';
+
 const TIERS: readonly TierChoice[] = ['auto', 'low', 'medium', 'high'];
 
 /** DOM HUD. Text nodes are only written when the shown value changes. */
@@ -141,12 +147,12 @@ export class Hud {
     if (view === 'menu') {
       this.card.innerHTML = `<h1>Avenue <em>07</em></h1><p>${g.best > 0 ? `Your best is ${best}` : 'Thread the traffic.<br>Close passes score more.'}</p>
         <button class="go" data-act="start">Drive</button>
-        <dl class="keys"><dt>A D</dt><dd>Steer</dd><dt>W</dt><dd>Push past cruise speed</dd><dt>S</dt><dd>Brake</dd><dt>R</dt><dd>Restart</dd><dt>V</dt><dd>9:16 frame</dd></dl>`;
+        <dl class="keys">${KEYS}</dl>`;
     } else if (view === 'paused') {
       this.card.innerHTML = '<h1>Paused</h1><button class="go" data-act="resume">Keep driving</button>';
     } else if (view === 'crashed') {
       this.card.innerHTML = `<h1>${g.newBest ? 'New best' : 'Crashed'} <em>${score}</em></h1><p>${(g.distance / 1000).toFixed(2)} km driven${g.newBest ? '' : `<br>Your best is ${best}`}</p>
-        <button class="go" data-act="start">Restart (R)</button>`;
+        <button class="go" data-act="start">${TOUCH ? 'Restart' : 'Restart (R)'}</button>`;
     }
   }
 }
